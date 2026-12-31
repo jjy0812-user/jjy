@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<title>仇富者聯盟 · 賞金模式</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <b class="logo">仇富者聯盟<small>賞金模式 · BOUNTY</small></b>
+    <button id="pname" type="button" title="點一下修改遊戲名稱">👤 未命名</button>
+    <span id="coins"></span><span id="gems"></span>
+    <button id="reset" type="button">重置帳號</button>
+  </header>
+  <nav id="tabs">
+    <button data-t="lobby" class="on">英雄大廳</button>
+    <button data-t="chest">戰利品箱</button>
+    <button data-t="quest">任務</button>
+    <button data-t="shop">賞金商店</button>
+  </nav>
+  <main>
+    <section id="lobby" class="tab">
+      <div id="grid"></div>
+      <div id="detail"></div>
+      <button id="play" class="big">💰 進入賞金戰場</button>
+      <div class="controls-hint">6 人賞金大亂鬥 · 沒有普攻,只有技能(各自冷卻)· 地圖 1600×1000,左上角微型地圖只顯示自己與賞金第一名<br>
+      🎯 賞金達 <b style="color:#ffc83a">$800</b> 後,活著站在地圖中央的<b style="color:#ffc83a">結算中圈</b>(半徑 150)累積守住 <b style="color:#ffc83a">10 秒</b>即完成結算奪冠;離開中圈暫停計時,死亡守圈進度歸零<br>
+      死亡時賞金達 <b style="color:#ffc83a">$600</b> 才能按「立即結算賞金」<b style="color:#ffc83a">保留目前賞金</b>離場(未滿 $600 不能結算,只能等復活;決戰淘汰未滿 $600 只能觀戰);若等 3 秒在自己的<b>固定重生點</b>復活(2 秒護盾),<b style="color:#ff8fa0">遊戲內賞金清 0</b>(賞金保險可保留 5%/級,最高 25%),AI 死亡復活同樣清 0<br>
+      ⭕ 比賽滿 <b style="color:#ffc83a">90 秒</b>仍無人完成結算:進入<b style="color:#ff8fa0">決戰圈</b>,取消重生、死亡即淘汰不能復活(正在等復活的人也直接淘汰),安全圈以地圖中央為圓心由半徑 950 縮到 150、再縮到 80,圈外每秒 300 傷害;決戰只剩 1 名存活者立即結算奪冠(不要求 $800)· 中央大型金幣箱打破掉 6 枚賞金幣,25 秒後重生<br>
+      賞金最高者成為<b style="color:#ff8fa0">全場通緝目標</b>:受到傷害 +5% · 最後 30 秒雙倍賞金 · 比賽 180 秒保底,時間到以賞金排名結算<br>
+      移動:WASD / 方向鍵 / 左下搖桿 · <b style="color:#ffc83a">輕點技能鍵自動鎖定</b>附近敵人(敵人優先,沒有敵人才鎖箱子)· 拖動技能鈕手動瞄準放開施放 · 快捷鍵:J 技能一、K 技能二、L 大招(同樣自動鎖定)</div>
+      <div class="dlrow">
+        <button class="btn ghost" id="dlFile" type="button">⬇ 下載遊戲檔案(可複製)</button>
+        <button class="btn ghost" id="cpCode" type="button">📋 複製遊戲程式碼</button>
+      </div>
+    </section>
+    <section id="chest" class="tab" hidden></section>
+    <section id="quest" class="tab" hidden></section>
+    <section id="shop" class="tab" hidden></section>
+  </main>
+</div>
+
+<div id="battle" hidden>
+  <canvas id="cv" width="1600" height="1000"></canvas>
+  <div id="hud">
+    <div id="timer">3:00</div>
+    <canvas id="minimap" width="320" height="200" aria-label="微型地圖"></canvas>
+    <div id="objective"></div>
+    <div id="board"></div>
+    <div id="hpwrap"><div id="hpbar"></div><span id="hptxt"></span></div>
+    <button id="quit">離開</button>
+    <div id="msg"></div>
+    <div id="leader800" aria-live="polite" aria-hidden="true">
+      <div class="l8-kicker">👑 賞金第一名突破 $800</div>
+      <div class="l8-main"><span class="l8-icon"></span><span class="l8-names"><b class="l8-char"></b><small class="l8-player"></small></span><span class="l8-bounty"></span></div>
+      <div class="l8-hint"></div>
+    </div>
+  </div>
+  <div id="joy" aria-label="移動搖桿"><div id="joyKnob">🕹️</div></div>
+  <button id="earlySettle" type="button" hidden>💰 立即結算賞金</button>
+  <div id="sup" class="dragbtn" title="輕點自動鎖定附近敵人或箱子;拖動手動瞄準,放開施放大招"><span>大招</span><i id="supfill"></i></div>
+  <div id="sk2" class="dragbtn" title="輕點自動鎖定附近敵人或箱子;拖動手動瞄準,放開施放技能二"><span>技能二</span></div>
+  <div id="atk" class="dragbtn" title="輕點自動鎖定附近敵人或箱子;拖動手動瞄準,放開施放技能一"><span>技能一</span></div>
+  <div class="help">WASD / 搖桿移動 · 輕點技能鍵自動鎖定敵人(優先)或箱子,拖動手動瞄準 · 賞金達 $800 後到中央結算中圈守住 10 秒奪冠 · 死亡賞金達 $600 才能立即結算,復活則賞金清 0 · 滿 90 秒無人結算進入決戰圈:取消重生、開始刷圈</div>
+</div>
+
+<div id="start" hidden>
+  <div class="start-panel">
+    <div class="hero-em">💸</div>
+    <h2 id="startTitle">歡迎加入仇富者聯盟</h2>
+    <p>有錢人的賞金,由我們來收。先取一個遊戲名稱,之後點上方名字隨時可以改。</p>
+    <input id="nm" type="text" maxlength="12" placeholder="輸入遊戲名稱(最多 12 字)" autocomplete="off">
+    <button id="go" class="big">加入聯盟</button>
+    <button id="goCancel" class="btn ghost" hidden>取消</button>
+  </div>
+</div>
+
+<div id="resetModal" hidden>
+  <div class="start-panel">
+    <div class="hero-em">⚠️</div>
+    <h2>重置帳號?</h2>
+    <p>所有進度(英雄、角色經驗值、資源、戰利品箱、任務、賞金升級)都會清除並從頭開始,無法復原。</p>
+    <button id="resetYes" class="big" style="background:var(--red)">確定重置</button>
+    <button id="resetNo" class="btn ghost">取消,保留進度</button>
+  </div>
+</div>
+
+<div id="result" hidden></div>
+<div id="toast"></div>
+<script src="game.js"></script>
+</body>
+</html>
