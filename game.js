@@ -160,7 +160,7 @@ function newQuests() { // 同一小時內重開遊戲抽到同一組;跨整點�
 const winKey = ()=>{ const d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+'-'+d.getHours(); }; // 當地日期+小時
 const winLeft = ()=>{ const d=new Date(); return 3600000 - (d.getMinutes()*60000 + d.getSeconds()*1000 + d.getMilliseconds()); }; // 距下個整點毫秒
 function newSave() {
-  return { name:'', coins:150, gems:10, sel:0, own:[0,1], chestN:0,
+  return { name:'', device:'', coins:150, gems:10, sel:0, own:[0,1], chestN:0, // device:''=未選(依裝置自動預選)/'desktop'/'mobile',選了存進存檔
     bs:B.map(()=>({lv:1,xp:0})), up:{},
     q:{key:'',p:{},done:{},slots:[]} };
 }
@@ -183,6 +183,7 @@ const store = { m:null,
   if (!S.q||typeof S.q!=='object'||!S.q.p||!S.q.done) S.q=d.q;
   if (!S.up||typeof S.up!=='object') S.up={};
   if (typeof S.name!=='string') S.name='';
+  if (S.device!=='desktop'&&S.device!=='mobile') S.device=''; // 舊存檔沒有 device:未選,依裝置自動預選
 }
 if (!isUnlocked(S.sel)) S.sel=S.own[0]; // 偵錯解鎖時保留選角,不覆寫存檔 own
 const save = ()=>store.set(JSON.stringify(S));
@@ -1316,8 +1317,21 @@ $('#cpCode').onclick=async()=>{
   try{ await navigator.clipboard.writeText(await buildStandaloneHTML()); toast('程式碼已複製,貼到 .html 檔案就能玩'); }
   catch(e){ toast('複製失敗:讀不到 game.js / style.css 或瀏覽器不允許複製;請改用單檔版「仇富者聯盟.html」'); }
 };
+/* ---- 裝置版面選擇:電腦端/手機端真的切換版面(body.dev-*),選擇存進存檔,下次預選上次的 ---- */
+const autoDevice = () => (matchMedia('(max-width:680px)').matches || matchMedia('(pointer:coarse)').matches) ? 'mobile' : 'desktop'; // 觸控/窄螢幕預選手機端,否則電腦端
+const curDevice = () => S.device || autoDevice();
+function applyDevice(){
+  const d = curDevice();
+  document.body.classList.toggle('dev-mobile', d==='mobile');
+  document.body.classList.toggle('dev-desktop', d==='desktop');
+  $$('[data-device]').forEach(b=>{ const on=b.dataset.device===d; b.classList.toggle('on',on); b.setAttribute('aria-pressed',on); });
+}
+function setDevice(d){ if (d!=='desktop'&&d!=='mobile') return; S.device=d; save(); applyDevice(); }
+$$('[data-device]').forEach(b=>b.onclick=()=>setDevice(b.dataset.device)); // 填名字畫面與大廳切換共用,點了立即套用並存檔
+addEventListener('resize',()=>{ if (!S.device) applyDevice(); }); // 還沒選過:旋轉/縮放時跟著裝置自動預選;選過就固定用存檔的
 /* ---- 開場 / 改名 / 重置 ---- */
 function askName(edit){
+  applyDevice(); // 開填名字畫面時同步預選(上次選擇優先,沒選過依裝置)
   const ov=$('#start'), inp=$('#nm'); ov.hidden=false; inp.value=edit?S.name:'';
   $('#startTitle').textContent=edit?'修改遊戲名稱':'歡迎加入仇富者聯盟';
   $('#goCancel').hidden=!(edit&&S.name); setTimeout(()=>inp.focus(),50);
@@ -1329,12 +1343,13 @@ $('#pname').onclick=()=>askName(true);
 $('#reset').onclick=()=>{ $('#resetModal').hidden=false; };
 $('#resetNo').onclick=()=>{ $('#resetModal').hidden=true; };
 $('#resetYes').onclick=()=>{
-  store.remove(); S=newSave(); $('#resetModal').hidden=true;
+  store.remove(); S=newSave(); applyDevice(); $('#resetModal').hidden=true; // 重置後 device 回未選,依裝置自動預選
   $$('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.t==='lobby'));
   $$('.tab').forEach(t=>t.hidden=t.id!=='lobby');
   render(); askName(false); toast('帳號已重置');
 };
-if(DEBUG_UNLOCK_ALL) window.__QF_DEBUG={B,DEBUG_UNLOCK_ALL,isUnlocked,get S(){return S;},get G(){return G;},startBattle,skill1,skill2,superAtk,finishHammer,render,checkLeader800,showLeader800,update,draw,eliminate,respawn,zoneRadius,startFinal,finish,dealDamage,camTarget,XP_REQ,COIN_REQ,QD,winKey,winLeft,newQuests,rollChestReward,openChest,autoLockTarget,autoFire,save};
+if(DEBUG_UNLOCK_ALL) window.__QF_DEBUG={B,DEBUG_UNLOCK_ALL,isUnlocked,get S(){return S;},get G(){return G;},startBattle,skill1,skill2,superAtk,finishHammer,render,checkLeader800,showLeader800,update,draw,eliminate,respawn,zoneRadius,startFinal,finish,dealDamage,camTarget,XP_REQ,COIN_REQ,QD,winKey,winLeft,newQuests,rollChestReward,openChest,autoLockTarget,autoFire,save,autoDevice,curDevice,applyDevice,setDevice};
+applyDevice(); // 先套版面再畫大廳:存檔有選擇用選擇,沒有依裝置預選
 render();
 if(!S.name) askName(false);
 setInterval(()=>{ if(S.q.key!==winKey()) render(); else tickCd(); },1000); // 跨整點自動換任務(戰鬥中也一樣)

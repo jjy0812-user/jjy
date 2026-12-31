@@ -148,35 +148,74 @@ main{background:#101736e8;border:3px solid var(--line);border-radius:8px;padding
 #toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--gold);color:#2a1c00;font-weight:800;padding:8px 18px;border-radius:20px;opacity:0;transition:opacity .25s;z-index:80;pointer-events:none;max-width:92vw;text-align:center}
 #toast.show{opacity:1}
 #start,#resetModal{position:fixed;inset:0;z-index:60;background:#05070fd9;display:grid;place-items:center;padding:16px}
-.start-panel{width:min(440px,94vw);background:var(--panel);border:4px solid var(--line);border-radius:12px;padding:26px 22px;display:grid;gap:14px;text-align:center;box-shadow:8px 8px 0 #000a}
+.start-panel{width:min(440px,94vw);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;background:var(--panel);border:4px solid var(--line);border-radius:12px;padding:26px 22px;display:grid;gap:14px;text-align:center;box-shadow:8px 8px 0 #000a}
 .start-panel .hero-em{font-size:56px;line-height:1}
 .start-panel h2{margin:0;font-size:28px;color:var(--gold);font-style:italic;text-shadow:2px 2px 0 var(--line)}
 .start-panel p{margin:0;color:var(--dim);line-height:1.7;font-size:14px}
 #nm{width:100%;padding:13px 14px;font-size:18px;font-weight:800;text-align:center;color:var(--ink);background:#0a0f2a;border:3px solid var(--panel2);border-radius:12px;user-select:text;-webkit-user-select:text}
 #nm:focus{border-color:var(--gold);outline:none}
-@media (max-width:640px){
-  #app{padding:8px}.logo{font-size:19px}#top{gap:6px;padding:8px}
-  #top span,#pname{font-size:13px;padding:3px 8px}#reset{font-size:12px;padding:3px 8px}
-  #tabs{gap:4px}#tabs button{font-size:13px}
-  main{padding:10px;min-height:0}
-  #grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
-  .item{flex-wrap:wrap}
-  #minimap{width:168px;height:105px;top:8px;left:8px;border-width:2px}
-  #board{font-size:11px;top:50px;right:8px;width:188px;padding:5px 8px;line-height:1.32}
-  #board .bhead{font-size:12px}
-  #board .brow{grid-template-columns:17px 1fr auto;padding:3px 0}
-  #board .brow .st{font-size:10.5px}
-  #timer{font-size:21px;top:6px;left:calc(50% + 36px)}
-  #objective{top:150px;left:8px;transform:none;width:188px;font-size:11.5px;padding:5px 8px;text-align:left}
-  #hpwrap{top:121px;left:8px;width:168px;height:22px}
-  #earlySettle{font-size:16px;padding:11px 16px;width:min(320px,88vw)}
-  #joy{width:104px;height:104px;left:16px}
-  #atk{width:122px;height:122px;right:16px}
-  #sk2{width:90px;height:90px;right:26px;bottom:calc(166px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-  #sup{width:92px;height:92px;right:150px}
-  .help{display:none}#msg{font-size:18px;top:486px}.cbox{font-size:104px}.ctrack{height:300px}.rcard{width:96px;height:132px}.rcard .rem{font-size:42px}.rcard b{font-size:14px}.cresult{font-size:18px}
-  #leader800{top:262px;width:min(360px,92vw);padding:10px 14px 9px}
-  .l8-kicker{font-size:13px}.l8-main{gap:10px}.l8-icon{font-size:44px}.l8-char{font-size:26px}.l8-player{font-size:14px}.l8-bounty{font-size:20px}.l8-hint{font-size:13px}
+/* 裝置版面選擇:填名字畫面大選項 + 大廳切換;選擇存進存檔 S.device,由 body.dev-mobile / dev-desktop 真的切換版面 */
+.devpick{display:grid;gap:8px}
+.devlabel{font-weight:900;color:var(--gold);font-size:15px}
+.devbtns{display:flex;gap:10px}
+.devbtn{flex:1;display:grid;gap:2px;justify-items:center;align-content:center;padding:12px 8px;background:#0a0f2a;border:3px solid var(--panel2);border-radius:12px;font-weight:900;font-size:18px;color:var(--dim);min-height:64px}
+.devbtn small{font-size:12px;font-weight:700;line-height:1.4}
+.devbtn.on{background:linear-gradient(160deg,#7a1420,#2a1c4d);border-color:var(--gold);color:#fff;box-shadow:0 0 0 2px #ffc83a55,0 4px 0 #6d4a00}
+.devrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;background:#0a0f2a;border:3px solid var(--line);border-radius:8px;padding:8px 10px}
+.devrow .devbtns{flex:1;min-width:220px}
+.devrow .devbtn{min-height:40px;padding:6px 8px;font-size:15px;border-width:2px}
+.devrow .devbtn small{display:none}
+.devnote{color:var(--dim);font-size:12px;font-weight:700}
+.hint-mobile{display:none}
+body.dev-mobile .hint-mobile{display:inline}
+body.dev-mobile .hint-desktop{display:none}
+@media (max-width:680px),(max-height:500px){.help{display:none}} /* 窄/矮螢幕不讓底部提示蓋住觸控鍵,桌機提示改看大廳 */
+/* 手機端版面:由裝置選擇決定,不再只看螢幕寬度——桌機選手機端也套用緊湊版,手機選電腦端則用桌機尺寸(觸控仍可用) */
+body.dev-mobile #app{padding:8px}body.dev-mobile .logo{font-size:19px}body.dev-mobile #top{gap:6px;padding:8px}
+body.dev-mobile #top span,body.dev-mobile #pname{font-size:13px;padding:3px 8px}body.dev-mobile #reset{font-size:12px;padding:3px 8px}
+body.dev-mobile #tabs{gap:4px}body.dev-mobile #tabs button{font-size:13px}
+body.dev-mobile main{padding:10px;min-height:0}
+body.dev-mobile #grid{grid-template-columns:repeat(auto-fill,minmax(74px,1fr))}
+body.dev-mobile .item{flex-wrap:wrap}
+body.dev-mobile .devrow .devbtns{min-width:0}body.dev-mobile .devnote{display:none}
+body.dev-mobile #minimap{width:168px;height:105px;top:8px;left:8px;border-width:2px}
+/* 右上賞金排行榜緊湊版:188px→152px 寬、字體/列高/間距縮小,狀態列單行截斷,6 人名次/名字/賞金都看得到,中央視野更空 */
+body.dev-mobile #board{font-size:10.5px;top:54px;right:8px;width:152px;padding:5px 7px;line-height:1.25}
+body.dev-mobile #board .bhead{font-size:11px;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dev-mobile #board .brow{grid-template-columns:15px 1fr auto;gap:1px 4px;padding:3px 0}
+body.dev-mobile #board .brow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+body.dev-mobile #board .brow>span:nth-child(3){white-space:nowrap}
+body.dev-mobile #board .brow .st{font-size:9.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.dev-mobile #board .brow .pbar{height:3px}
+body.dev-mobile #timer{font-size:21px;top:6px;left:calc(50% + 36px)}
+body.dev-mobile #objective{top:150px;left:8px;transform:none;width:188px;font-size:11.5px;padding:5px 8px;text-align:left}
+body.dev-mobile #hpwrap{top:121px;left:8px;width:168px;height:22px}
+body.dev-mobile #earlySettle{font-size:16px;padding:11px 16px;width:min(320px,88vw)}
+body.dev-mobile #joy{width:104px;height:104px;left:16px}
+body.dev-mobile #atk{width:122px;height:122px;right:16px}
+body.dev-mobile #sk2{width:90px;height:90px;right:26px;bottom:calc(166px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+body.dev-mobile #sup{width:92px;height:92px;right:150px}
+body.dev-mobile .help{display:none}body.dev-mobile #msg{font-size:18px;top:486px}body.dev-mobile .cbox{font-size:104px}body.dev-mobile .ctrack{height:300px}body.dev-mobile .rcard{width:96px;height:132px}body.dev-mobile .rcard .rem{font-size:42px}body.dev-mobile .rcard b{font-size:14px}body.dev-mobile .cresult{font-size:18px}
+body.dev-mobile #leader800{top:318px;width:min(360px,92vw);padding:10px 14px 9px}
+body.dev-mobile .l8-kicker{font-size:13px}body.dev-mobile .l8-main{gap:10px}body.dev-mobile .l8-icon{font-size:44px}body.dev-mobile .l8-char{font-size:26px}body.dev-mobile .l8-player{font-size:14px}body.dev-mobile .l8-bounty{font-size:20px}body.dev-mobile .l8-hint{font-size:13px}
+/* 手機橫向矮螢幕:排行榜再收成單列(只留名次/名字/賞金),技能鍵縮小,排行榜與右下技能鍵不重疊 */
+@media (max-height:500px){
+  body.dev-mobile #board{top:46px;width:168px;padding:4px 7px;font-size:10px;line-height:1.2}
+  body.dev-mobile #board .bhead{font-size:10.5px}
+  body.dev-mobile #board .brow{padding:2px 0}
+  body.dev-mobile #board .brow .st,body.dev-mobile #board .brow .pbar{display:none}
+  body.dev-mobile #quit{top:6px;padding:4px 12px;min-height:34px}
+  body.dev-mobile #timer{top:4px}
+  body.dev-mobile #msg{top:196px;font-size:16px}
+  body.dev-mobile #leader800{top:112px;width:min(430px,92vw);padding:8px 14px 7px}
+  body.dev-mobile .l8-kicker{font-size:12px}body.dev-mobile .l8-icon{font-size:38px}body.dev-mobile .l8-char{font-size:22px}body.dev-mobile .l8-player{font-size:13px}body.dev-mobile .l8-bounty{font-size:18px}body.dev-mobile .l8-hint{font-size:12px}
+  body.dev-mobile #joy{width:84px;height:84px;left:14px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.dev-mobile #atk{width:96px;height:96px;right:14px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.dev-mobile #sk2{width:70px;height:70px;right:22px;bottom:calc(112px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.dev-mobile #sup{width:72px;height:72px;right:122px;bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  body.dev-mobile .dragbtn span{font-size:13px}body.dev-mobile .dragbtn small{font-size:10.5px}
+  body.dev-mobile .start-panel{padding:16px 18px;gap:10px}
+  body.dev-mobile .start-panel .hero-em{font-size:36px}
 }
 @media (prefers-reduced-motion:reduce){.cbox.shake,.cbox.burst,.crew.in,.cflash.go{animation-duration:.01s;animation-iteration-count:1}.card,.chestcard{transition:none}#leader800.show{animation-name:leader800FadeRM}}
 @keyframes leader800FadeRM{0%{opacity:0;transform:translateX(-50%)}16.7%,77.8%{opacity:1;transform:translateX(-50%)}100%{opacity:0;transform:translateX(-50%)}}
